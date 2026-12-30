@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Стенограф — видео и аудио в текст</title>
+  <meta name="description" content="Бесплатная расшифровка видео и аудио в текст прямо в браузере. Записи не загружаются на сервер.">
+  <meta name="theme-color" content="#ebe8f4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232b3be3'/%3E%3Cpath d='M14 32h4M24 22v20M32 15v34M40 24v16M48 30v4' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1 class="wordmark">стенограф<span class="caret" aria-hidden="true"></span></h1>
+      <p class="tagline">Расшифровка видео и аудио в текст. Записи обрабатываются прямо в браузере и никуда не загружаются.</p>
+    </header>
+
+    <div class="cols">
+      <section class="controls" aria-label="Исходная запись">
+        <div class="drop" id="drop" role="button" tabindex="0" aria-label="Выбрать файл видео или аудио">
+          <svg class="drop-wave" viewBox="0 0 120 28" aria-hidden="true">
+            <g fill="currentColor">
+              <rect x="0" y="11" width="4" height="6" rx="2"/>
+              <rect x="6" y="8" width="4" height="12" rx="2"/>
+              <rect x="12" y="3" width="4" height="22" rx="2"/>
+              <rect x="18" y="9" width="4" height="10" rx="2"/>
+              <rect x="24" y="1" width="4" height="26" rx="2"/>
+              <rect x="30" y="6" width="4" height="16" rx="2"/>
+              <rect x="36" y="10" width="4" height="8" rx="2"/>
+              <rect x="42" y="4" width="4" height="20" rx="2"/>
+              <rect x="48" y="8" width="4" height="12" rx="2"/>
+              <rect x="54" y="2" width="4" height="24" rx="2"/>
+              <rect x="60" y="7" width="4" height="14" rx="2"/>
+              <rect x="66" y="10" width="4" height="8" rx="2"/>
+              <rect x="72" y="5" width="4" height="18" rx="2"/>
+              <rect x="78" y="9" width="4" height="10" rx="2"/>
+              <rect x="84" y="12" width="4" height="4" rx="2"/>
+              <rect x="90" y="7" width="4" height="14" rx="2"/>
+              <rect x="96" y="3" width="4" height="22" rx="2"/>
+              <rect x="102" y="10" width="4" height="8" rx="2"/>
+              <rect x="108" y="8" width="4" height="12" rx="2"/>
+              <rect x="114" y="12" width="4" height="4" rx="2"/>
+            </g>
+          </svg>
+          <span class="drop-title">Перетащите видео или аудио</span>
+          <span class="drop-sub">или нажмите, чтобы выбрать файл</span>
+          <span class="drop-formats">mp4, webm, mp3, wav, m4a, ogg</span>
+          <input id="file" type="file" accept="audio/*,video/*" hidden>
+        </div>
+
+        <div class="url-row">
+          <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Ссылка на файл: https://…" aria-label="Ссылка на видео или аудио">
+          <button class="btn btn-accent" id="urlBtn" type="button">Расшифровать</button>
+        </div>
+        <p class="note">Ссылка должна вести прямо на файл и открываться без блокировки. YouTube и страницы видеохостингов не поддерживаются.</p>
+
+        <div class="settings">
+          <label class="field">Язык записи
+            <select id="lang">
+              <option value="russian" selected>Русский</option>
+              <option value="english">English</option>
+              <option value="ukrainian">Українська</option>
+              <option value="belarusian">Беларуская</option>
+              <option value="kazakh">Қазақша</option>
+              <option value="german">Deutsch</option>
+              <option value="french">Français</option>
+              <option value="spanish">Español</option>
+              <option value="italian">Italiano</option>
+              <option value="polish">Polski</option>
+              <option value="portuguese">Português</option>
+              <option value="turkish">Türkçe</option>
+              <option value="chinese">中文</option>
+              <option value="japanese">日本語</option>
+              <option value="korean">한국어</option>
+              <option value="arabic">العربية</option>
+            </select>
+          </label>
+          <label class="field">Модель
+            <select id="model">
+              <option value="onnx-community/whisper-base" selected>Обычная — 75 МБ</option>
+              <option value="onnx-community/whisper-tiny">Быстрая — 40 МБ</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="status" id="status" hidden aria-live="polite">
+          <div class="status-row">
+            <span id="statusText"></span>
+            <span id="statusPct" class="mono"></span>
+          </div>
+          <div class="bar" role="progressbar" aria-label="Ход обработки" aria-valuemin="0" aria-valuemax="100"><i id="bar"></i></div>
+        </div>
+      </section>
+
+      <section class="sheet" aria-label="Транскрипция">
+        <div class="sheet-head">
+          <h2>Транскрипция</h2>
+          <div class="sheet-actions">
+            <button class="btn btn-ghost" id="copyBtn" type="button" disabled>Скопировать</button>
+            <button class="btn btn-ghost" id="dlBtn" type="button" disabled>Скачать .txt</button>
+          </div>
+        </div>
+        <div class="sheet-body" id="transcript" aria-live="polite">
+          <div class="empty">
+            <strong>Текст появится здесь</strong>
+            <p>Загрузите файл или вставьте ссылку слева.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">Модель Whisper работает на вашем устройстве. При первом запуске она скачивается из интернета и остаётся в кэше браузера.</footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
